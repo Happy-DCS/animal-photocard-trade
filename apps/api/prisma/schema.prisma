@@ -41,9 +41,9 @@ enum NotificationType {
 }
 
 model User {
-  id          String    @id @default(uuid())
-  nickname    String    @unique
-  email       String    @unique
+  id           String    @id @default(uuid())
+  nickname     String    @unique
+  email        String    @unique
   // "local"(이메일/비밀번호) 또는 "google". providerUid는 소셜 계정의 고유 ID(Google sub)이며 local은 null
   provider     String
   providerUid  String?
@@ -55,14 +55,18 @@ model User {
   // 탈퇴 시각. 행은 지우지 않고(카드 원작자·거래 기록 유지) 개인정보만 지운 뒤 이 값을 채운다
   deletedAt    DateTime?
 
-  refreshTokens RefreshToken[]
-  notifications Notification[]
-  uploads       ImageData[]
-  ownedCards    Card[]     @relation("CardOwner")
-  createdCards  Card[]     @relation("CardCreator")
-  sales         Sale[]
+  refreshTokens    RefreshToken[]
+  notifications    Notification[]
+  uploads          ImageData[]
+  ownedCards       Card[]         @relation("CardOwner")
+  createdCards     Card[]         @relation("CardCreator")
+  sales            Sale[]         @relation("SaleSeller")
+  purchases        Sale[]         @relation("SaleBuyer")
+  offeredExchanges Exchange[]     @relation("ExchangeOfferer")
 
   @@unique([provider, providerUid])
+  // 관제 집계(날짜별 가입 수)용
+  @@index([createdAt])
 }
 
 model Notification {
@@ -87,7 +91,9 @@ model ImageData {
   createdAt  DateTime     @default(now())
 
   card     Card?
-  uploader User @relation(fields: [uploaderId], references: [id])
+  uploader User  @relation(fields: [uploaderId], references: [id])
+
+  @@index([createdAt])
 }
 
 model Card {
@@ -109,6 +115,8 @@ model Card {
 
   sales            Sale[]
   offeredExchanges Exchange[] @relation("OfferedCard")
+
+  @@index([createdAt])
 }
 
 model Sale {
@@ -122,23 +130,37 @@ model Sale {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
   closedAt    DateTime?
+  // 포인트로 구매한 사용자. 구매 뒤 Card.ownerId가 바뀌어도 누가 샀는지 남긴다.
+  // 이 칼럼이 생기기 전에 판매 완료된 행은 null
+  buyerId     String?
 
   card      Card       @relation(fields: [cardId], references: [id])
-  seller    User       @relation(fields: [sellerId], references: [id])
+  seller    User       @relation("SaleSeller", fields: [sellerId], references: [id])
+  buyer     User?      @relation("SaleBuyer", fields: [buyerId], references: [id])
   exchanges Exchange[]
+
+  // 관제 집계(날짜별 판매 등록 수, 날짜별 판매 완료 수)용
+  @@index([createdAt])
+  @@index([status, closedAt])
 }
 
 model Exchange {
   id          String         @id @default(uuid())
   saleId      String
   offerCardId String
+  // 교환을 제시한 사용자. 교환이 성사되면 offerCard의 소유자가 바뀌므로 제시자를 따로 남긴다.
+  // 이 칼럼이 생기기 전에 만들어진 행은 null
+  offererId   String?
   message     String?
   status      ExchangeStatus @default(PENDING)
   createdAt   DateTime       @default(now())
   respondedAt DateTime?
 
-  sale      Sale @relation(fields: [saleId], references: [id])
-  offerCard Card @relation("OfferedCard", fields: [offerCardId], references: [id])
+  sale      Sale  @relation(fields: [saleId], references: [id])
+  offerCard Card  @relation("OfferedCard", fields: [offerCardId], references: [id])
+  offerer   User? @relation("ExchangeOfferer", fields: [offererId], references: [id])
+
+  @@index([createdAt])
 }
 
 // 추후 고려사항 (지금 당장 필요하진 않으나, 데이터가 쌓인 뒤 조회가 느려지면 검토)
