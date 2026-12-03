@@ -190,6 +190,7 @@ export async function purchaseCard({ saleId, buyer }) {
     const saleUpdate = {
       status: "SOLD_OUT",
       closedAt: new Date(),
+      buyerId,
     };
 
     const closed = await saleRepository.closeSaleIfOnSale(tx, saleId, saleUpdate);
@@ -312,7 +313,12 @@ export async function createExchange({ saleId, offerCardId, message, offerer }) 
     // 교환 중복여부 조회 및 생성 및 저장
     let exchange;
     try {
-      exchange = await exchangeRepository.createExchange(tx, { saleId, offerCardId, message });
+      exchange = await exchangeRepository.createExchange(tx, {
+        saleId,
+        offerCardId,
+        offererId: offerer.id,
+        message,
+      });
     } catch (error) {
       //보수적 방어
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")

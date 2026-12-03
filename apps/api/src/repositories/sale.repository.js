@@ -230,8 +230,9 @@ export function findSaleById(tx, id) {
   });
 }
 
-// 판매 중인 판매글만 지정한 상태로 마감
-export function closeSaleIfOnSale(tx, id, { status, closedAt }) {
+// 판매 중인 판매글만 지정한 상태로 마감.
+// buyerId는 포인트 구매일 때만 넘긴다 (교환 수락으로 마감되면 상대방은 Exchange.offererId에 남는다)
+export function closeSaleIfOnSale(tx, id, { status, closedAt, buyerId }) {
   return tx.sale.updateMany({
     where: {
       id,
@@ -240,6 +241,7 @@ export function closeSaleIfOnSale(tx, id, { status, closedAt }) {
     data: {
       status,
       closedAt,
+      buyerId,
     },
   });
 }

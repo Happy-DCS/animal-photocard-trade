@@ -23,6 +23,21 @@ src/
 - 성공: `{ "data": ... }`
 - 실패: `{ "code": "UPPER_SNAKE", "message": "설명" }` (docs/conventions.md §3)
 
+## 관제(Admin Board) API
+
+관제 서버가 서버 간 호출로 쓰는 읽기 전용 API다. 사용자 로그인이 아니라 `.env`의 `ADMIN_API_TOKEN`(32자 이상)으로 보호하며, 값이 비어 있으면 503으로 닫힌다. 요청 예시는 `test/admin.http`.
+
+| 경로                                             | 내용                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------ |
+| `GET /api/v1/health/db`                          | DB 연결 확인 (토큰 불필요, 3초 초과 시 503)                  |
+| `GET /api/v1/admin/overview`                     | 사용자, 포인트, 카드, 판매, 교환의 현재 누적 수치            |
+| `GET /api/v1/admin/timeseries?days=30`           | 날짜별 가입, 업로드, 판매, 구매, 교환 수 (한국 시간, 1~90일) |
+| `GET /api/v1/admin/activity?limit=50&before=ISO` | 최근 활동 목록 (최신순, 응답의 `nextBefore`로 이어 보기)     |
+
+- "포인트 구매"와 "교환 성사"는 둘 다 `Sale.status = SOLD_OUT`이다. 수락된 교환이 있으면 교환, 없으면 구매로 센다
+- `Sale.buyerId`, `Exchange.offererId`는 `20261203000000_admin_stats` 마이그레이션부터 기록된다. 그 전 행은 null이라 활동 목록에서 행동한 사용자가 비어 나온다
+- 포인트 뽑기 기록은 DB에 남지 않아 아직 집계하지 않는다
+
 ## Supabase Storage (이미지 업로드용) 수동 설정
 
 `POST /images/upload`는 Supabase Storage에 파일을 올린다. 코드만으로는 버킷이 안 생기므로, Supabase 대시보드에서 한 번만 설정한다 (지금 공용 개발 DB엔 이미 되어 있음 — 새 프로젝트로 옮길 때만 다시 필요).

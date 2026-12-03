@@ -33,9 +33,9 @@ export function findPendingExchangeByOfferCardId(tx, offerCardId) {
 }
 
 // 새 교환 제시 INSERT. 중복은 여기서 안 걸러내고 부분 유니크 인덱스(P2002)가 최종 방어한다
-export function createExchange(tx, { saleId, offerCardId, message }) {
+export function createExchange(tx, { saleId, offerCardId, offererId, message }) {
   return tx.exchange.create({
-    data: { saleId, offerCardId, message },
+    data: { saleId, offerCardId, offererId, message },
     select: { id: true, status: true, createdAt: true },
   });
 }

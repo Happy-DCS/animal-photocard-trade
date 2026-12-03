@@ -4,6 +4,7 @@ import express from "express";
 import { LOCAL_UPLOAD_DIR, LOCAL_UPLOAD_ROUTE, isLocalStorage } from "./lib/image-storage.js";
 import { csrfProtection } from "./middlewares/csrf.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
+import { adminRouter } from "./routes/admin.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { cardRouter } from "./routes/card.routes.js";
 import { exchangeRouter } from "./routes/exchange.routes.js";
@@ -64,6 +65,7 @@ app.use("/api/v1/notification", notificationRouter);
 app.use("/api/v1/exchanges", exchangeRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/admin", adminRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

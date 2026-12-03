@@ -6,5 +6,9 @@
 ### 서버 상태 확인 → 200 { "data": { "status": "ok" } }
 GET {{baseUrl}}/health
 
+### DB 연결 확인 → 200 { "data": { "status": "ok", "database": "connected", "latencyMs": 12 } }
+### DB가 꺼져 있으면 → 503 { "code": "DATABASE_UNAVAILABLE", ... }
+GET {{baseUrl}}/health/db
+
 ### 없는 경로 → 404 { "code": "NOT_FOUND", ... }
 GET {{baseUrl}}/no-such-route
