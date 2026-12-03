@@ -38,6 +38,14 @@ src/
 - `Sale.buyerId`, `Exchange.offererId`는 `20261203000000_admin_stats` 마이그레이션부터 기록된다. 그 전 행은 null이라 활동 목록에서 행동한 사용자가 비어 나온다
 - 포인트 뽑기 기록은 DB에 남지 않아 아직 집계하지 않는다
 
+### API 호출 이력 전송
+
+`.env`에 `ADMIN_BOARD_URL`이 있으면 요청마다 메서드, 경로(UUID·숫자는 `:id`로 바꿈), 상태 코드, 오류 코드(`{ code }`), 처리 시간을 모아 5초마다 Admin Board(`POST /api/ingest/requests`)로 보낸다 (`middlewares/request-log.js`, `lib/admin-board-reporter.js`).
+
+- 헬스 체크와 관리자 API 호출, 쿼리 문자열, 사용자 정보, 요청·응답 본문은 보내지 않는다
+- 전송에 실패하면 그 묶음은 버리고 1분 동안 모으지 않는다. API 응답에는 영향이 없다
+- 이 서비스의 DB에는 아무것도 쓰지 않는다
+
 ## Supabase Storage (이미지 업로드용) 수동 설정
 
 `POST /images/upload`는 Supabase Storage에 파일을 올린다. 코드만으로는 버킷이 안 생기므로, Supabase 대시보드에서 한 번만 설정한다 (지금 공용 개발 DB엔 이미 되어 있음 — 새 프로젝트로 옮길 때만 다시 필요).

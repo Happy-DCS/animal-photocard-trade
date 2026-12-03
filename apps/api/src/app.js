@@ -4,6 +4,7 @@ import express from "express";
 import { LOCAL_UPLOAD_DIR, LOCAL_UPLOAD_ROUTE, isLocalStorage } from "./lib/image-storage.js";
 import { csrfProtection } from "./middlewares/csrf.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
+import { requestLog } from "./middlewares/request-log.js";
 import { adminRouter } from "./routes/admin.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { cardRouter } from "./routes/card.routes.js";
@@ -26,6 +27,9 @@ app.disable("x-powered-by");
 // 이게 없으면 express-rate-limit이 X-Forwarded-For 헤더를 보고도 trust proxy가 꺼져있다며
 // ERR_ERL_UNEXPECTED_X_FORWARDED_FOR 에러를 던져 card/image 라우트 요청이 실패한다.
 app.set("trust proxy", 1);
+
+// 모든 응답(CORS 거절, JSON 파싱 오류 포함)을 기록하려고 가장 앞에 둔다. ADMIN_BOARD_URL이 없으면 아무것도 하지 않는다
+app.use(requestLog);
 
 // 보호 해제 상태에서는 아무 사이트나 쿠키를 실어 API를 부를 수 있으므로 로컬 개발용이며, 배포 환경에서는 반드시 true로 켠다
 const allowedOrigin =
